@@ -1,0 +1,46 @@
+{
+  "name": "chat-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:https": "next dev --hostname 0.0.0.0 --experimental-https --experimental-https-key ./certs/key.pem --experimental-https-cert ./certs/cert.pem",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "gen-api": "node scripts/gen-api.mjs"
+  },
+  "dependencies": {
+    "@scure/bip39": "^1.4.0",
+    "clsx": "^2.1.1",
+    "dexie": "^4.0.8",
+    "hash-wasm": "^4.11.0",
+    "livekit-client": "^2.7.0",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.5.0",
+    "tweetnacl": "^1.0.3",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@serwist/next": "^9.0.0",
+    "@types/node": "^20.12.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitest/ui": "^4.1.5",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^15.0.0",
+    "openapi-typescript": "^7.13.0",
+    "postcss": "^8.4.47",
+    "serwist": "^9.0.0",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.5"
+  },
+  "packageManager": "pnpm@9.12.0"
+}

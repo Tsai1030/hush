@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────── Hush brand tokens ─────────── */
+
+:root {
+  --radius-bubble: 14px;
+  --radius-bubble-tight: 4px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  /* Hush — warm amber accent (constant across themes) */
+  --accent: oklch(68% 0.14 60);
+  --accent-strong: oklch(58% 0.16 55);
+  --accent-soft: oklch(68% 0.14 60 / 0.16);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", "Apple Garamond",
+    Georgia, "Source Serif Pro", "PingFang TC", serif;
+
+  /* Light tokens (default) */
+  --bg-app: oklch(98% 0.013 75);
+  --bg-sidebar: oklch(96.5% 0.012 75);
+  --bg-chat: oklch(97.5% 0.013 75);
+  --bg-bubble-peer: #fff;
+  --bg-bubble-own: oklch(94% 0.05 65);
+  --bg-system: oklch(94% 0.012 75 / 0.92);
+  --bg-input: oklch(94% 0.011 75);
+  --bg-hover: oklch(95.5% 0.011 75);
+  --bg-active: oklch(92% 0.014 75);
+  --bg-overlay: rgba(35, 25, 15, 0.4);
+  --bg-quote-on-own: oklch(28% 0.04 50 / 0.08);
+  --bg-quote-on-peer: oklch(0% 0 0 / 0.045);
+
+  --text-primary: oklch(22% 0.014 50);
+  --text-secondary: oklch(48% 0.014 50);
+  --text-tertiary: oklch(62% 0.012 50);
+  --text-on-own: oklch(28% 0.04 50);
+  --text-on-own-soft: oklch(46% 0.06 50);
+  --text-on-accent: oklch(99% 0.005 80);
+
+  --border: oklch(91% 0.012 75);
+  --border-subtle: oklch(94% 0.011 75);
+  --shadow-sm: 0 1px 1px oklch(20% 0.03 50 / 0.05);
+  --shadow-md: 0 6px 16px oklch(20% 0.03 50 / 0.08);
+  --shadow-lg: 0 24px 48px oklch(20% 0.03 50 / 0.18);
+
+  --presence-online: oklch(68% 0.16 145);
+  --danger: oklch(60% 0.18 25);
+  --danger-soft: oklch(60% 0.18 25 / 0.12);
+
+  --logo-filter: none;
+  color-scheme: light dark;
+}
+
+/* Dark — auto when system prefers it AND user hasn't pinned a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-app: oklch(15% 0.014 245);
+    --bg-sidebar: oklch(17% 0.014 245);
+    --bg-chat: oklch(14% 0.014 245);
+    --bg-bubble-peer: oklch(22% 0.014 245);
+    --bg-bubble-own: oklch(38% 0.07 60);
+    --bg-system: oklch(22% 0.014 245 / 0.7);
+    --bg-input: oklch(20% 0.014 245);
+    --bg-hover: oklch(20% 0.014 245);
+    --bg-active: oklch(26% 0.014 245);
+    --bg-overlay: rgba(0, 0, 0, 0.55);
+    --bg-quote-on-own: oklch(100% 0 0 / 0.1);
+    --bg-quote-on-peer: oklch(100% 0 0 / 0.05);
+
+    --text-primary: oklch(94% 0.008 75);
+    --text-secondary: oklch(68% 0.012 70);
+    --text-tertiary: oklch(54% 0.012 70);
+    --text-on-own: oklch(96% 0.02 75);
+    --text-on-own-soft: oklch(82% 0.07 70);
+
+    --border: oklch(26% 0.014 245);
+    --border-subtle: oklch(22% 0.014 245);
+    --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6);
+
+    --logo-filter: brightness(1.35) saturate(0.85);
+  }
+}
+
+/* Manual dark override */
+:root[data-theme="dark"] {
+  --bg-app: oklch(15% 0.014 245);
+  --bg-sidebar: oklch(17% 0.014 245);
+  --bg-chat: oklch(14% 0.014 245);
+  --bg-bubble-peer: oklch(22% 0.014 245);
+  --bg-bubble-own: oklch(38% 0.07 60);
+  --bg-system: oklch(22% 0.014 245 / 0.7);
+  --bg-input: oklch(20% 0.014 245);
+  --bg-hover: oklch(20% 0.014 245);
+  --bg-active: oklch(26% 0.014 245);
+  --bg-overlay: rgba(0, 0, 0, 0.55);
+  --bg-quote-on-own: oklch(100% 0 0 / 0.1);
+  --bg-quote-on-peer: oklch(100% 0 0 / 0.05);
+
+  --text-primary: oklch(94% 0.008 75);
+  --text-secondary: oklch(68% 0.012 70);
+  --text-tertiary: oklch(54% 0.012 70);
+  --text-on-own: oklch(96% 0.02 75);
+  --text-on-own-soft: oklch(82% 0.07 70);
+
+  --border: oklch(26% 0.014 245);
+  --border-subtle: oklch(22% 0.014 245);
+  --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6);
+
+  --logo-filter: brightness(1.35) saturate(0.85);
+}
+
+html,
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+/* Typing dots animation */
+@keyframes hush-typing {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.hush-typing-dot {
+  animation: hush-typing 1.4s infinite ease-in-out;
+}

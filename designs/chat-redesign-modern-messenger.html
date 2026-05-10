@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat — Modern Messenger Redesign</title>
+  <style>
+    :root {
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --radius-bubble: 14px;
+      --radius-bubble-tight: 4px;
+      --radius-card: 16px;
+      --radius-pill: 999px;
+
+      /* Hush brand — warm amber accent, like a lit candle */
+      --accent: oklch(68% 0.14 60);
+      --accent-strong: oklch(58% 0.16 55);
+      --accent-soft: oklch(68% 0.14 60 / 0.16);
+      --read: oklch(60% 0.16 55);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+        "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --font-serif: ui-serif, "New York", "Iowan Old Style",
+        "Apple Garamond", Georgia, "Source Serif Pro", "PingFang TC", serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    }
+
+    :root[data-theme="light"] {
+      /* Hush light — warm cream backdrop like aged paper, white bubbles, amber accent */
+      --bg-app: oklch(98% 0.013 75);
+      --bg-sidebar: oklch(96.5% 0.012 75);
+      --bg-chat: oklch(97.5% 0.013 75);
+      --bg-bubble-peer: #fff;
+      --bg-bubble-own: oklch(94% 0.05 65);
+      --bg-system: oklch(94% 0.012 75 / 0.92);
+      --bg-input: oklch(94% 0.011 75);
+      --bg-hover: oklch(95.5% 0.011 75);
+      --bg-active: oklch(92% 0.014 75);
+      --bg-overlay: rgba(35, 25, 15, 0.35);
+      --bg-quote-on-own: oklch(28% 0.04 50 / 0.08);
+      --bg-quote-on-peer: oklch(0% 0 0 / 0.045);
+
+      --text-primary: oklch(22% 0.014 50);
+      --text-secondary: oklch(48% 0.014 50);
+      --text-tertiary: oklch(62% 0.012 50);
+      --text-on-own: oklch(28% 0.04 50);
+      --text-on-own-soft: oklch(46% 0.06 50);
+
+      --border: oklch(91% 0.012 75);
+      --border-subtle: oklch(94% 0.011 75);
+      --shadow-sm: 0 1px 1px oklch(20% 0.03 50 / 0.05);
+      --shadow-md: 0 6px 16px oklch(20% 0.03 50 / 0.08);
+      --shadow-lg: 0 24px 48px oklch(20% 0.03 50 / 0.18);
+
+      --presence-online: oklch(68% 0.16 145);
+    }
+
+    :root[data-theme="dark"] {
+      /* Hush dark — deep ink with cool undertone, amber bubbles glow warm */
+      --bg-app: oklch(15% 0.014 245);
+      --bg-sidebar: oklch(17% 0.014 245);
+      --bg-chat: oklch(14% 0.014 245);
+      --bg-bubble-peer: oklch(22% 0.014 245);
+      --bg-bubble-own: oklch(38% 0.07 60);
+      --bg-system: oklch(22% 0.014 245 / 0.7);
+      --bg-input: oklch(20% 0.014 245);
+      --bg-hover: oklch(20% 0.014 245);
+      --bg-active: oklch(26% 0.014 245);
+      --bg-overlay: rgba(0, 0, 0, 0.55);
+      --bg-quote-on-own: oklch(100% 0 0 / 0.1);
+      --bg-quote-on-peer: oklch(100% 0 0 / 0.05);
+
+      --text-primary: oklch(94% 0.008 75);
+      --text-secondary: oklch(68% 0.012 70);
+      --text-tertiary: oklch(54% 0.012 70);
+      --text-on-own: oklch(96% 0.02 75);
+      --text-on-own-soft: oklch(82% 0.07 70);
+
+      --border: oklch(26% 0.014 245);
+      --border-subtle: oklch(22% 0.014 245);
+      --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6);
+
+      --presence-online: oklch(72% 0.18 145);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      text-wrap: pretty;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    /* ─────────────── Layout ─────────────── */
+
+    .app {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─────────────── Sidebar ─────────────── */
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .sidebar__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Hush wordmark — uses real brand logo image */
+    .wordmark {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .wordmark__logo {
+      height: 72px;
+      width: auto;
+      display: block;
+      margin: -8px 0;
+      /* Dark mode lifts the warm-brown logo so it stays legible */
+    }
+    :root[data-theme="dark"] .wordmark__logo {
+      filter: brightness(1.35) saturate(0.85);
+    }
+    .wordmark__tag {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      padding-top: 4px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .icon-btn:active { background: var(--bg-active); }
+
+    .sidebar__search {
+      padding: var(--space-3) var(--space-5);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0 var(--space-3);
+      height: 36px;
+      background: var(--bg-input);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+    }
+    .search-box svg { flex-shrink: 0; }
+    .search-box input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .search-box input::placeholder { color: var(--text-tertiary); }
+
+    .sidebar__list {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-2) var(--space-2) var(--space-4);
+    }
+
+    .conv {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 100ms ease;
+    }
+    .conv:hover { background: var(--bg-hover); }
+    .conv.is-active { background: var(--bg-active); }
+
+    .avatar {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 15px;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    /* warm-leaning avatar palette — coral, sage, gold, rose, olive, dusk indigo */
+    .avatar--bob { background: oklch(64% 0.14 30); }
+    .avatar--charlie { background: oklch(60% 0.10 130); }
+    .avatar--group { background: oklch(64% 0.13 70); }
+    .avatar--diana { background: oklch(58% 0.14 0); }
+    .avatar--me { background: oklch(48% 0.10 245); }
+    .avatar--small { width: 28px; height: 28px; font-size: 12px; }
+
+    .presence {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--presence-online);
+      border: 2px solid var(--bg-sidebar);
+    }
+
+    .conv__body { min-width: 0; }
+
+    .conv__top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .conv__name {
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: -0.005em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .conv__time {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .conv__preview {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .conv__meta {
+      align-self: end;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .new-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 var(--space-3);
+      border-radius: 12px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 13.5px;
+      transition: background 120ms ease;
+    }
+    .pill-btn:hover { background: var(--bg-active); }
+    .pill-btn--accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .pill-btn--accent:hover { filter: brightness(1.05); }
+
+    /* ─────────────── Chat ─────────────── */
+
+    .chat {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-chat);
+      min-width: 0;
+      min-height: 0;
+      height: 100vh;
+      position: relative;
+    }
+
+    .chat__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      background: color-mix(in oklch, var(--bg-chat) 90%, transparent);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .chat__name {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat__name h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+    }
+    .chat__name p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--presence-online);
+    }
+
+    .chat__actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* ─────────────── Messages ─────────────── */
+
+    .messages {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-4) var(--space-4) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scroll-behavior: smooth;
+    }
+
+    .day-divider {
+      align-self: center;
+      margin: var(--space-5) 0 var(--space-3);
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: var(--bg-system);
+      border-radius: var(--radius-pill);
+    }
+
+    .system-msg {
+      align-self: center;
+      margin: var(--space-2) 0;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-system);
+      border-radius: var(--radius-pill);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-3);
+      max-width: min(720px, 92%);
+    }
+    .row.row--mine {
+      grid-template-columns: minmax(0, 1fr);
+      margin-left: auto;
+      max-width: min(640px, 88%);
+    }
+    .row + .row.tight { margin-top: -2px; }
+
+    .row__avatar {
+      grid-column: 1;
+    }
+    .row.row--no-avatar .row__avatar {
+      visibility: hidden;
+    }
+
+    .row__sender {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0 var(--space-3) 2px;
+      font-weight: 500;
+    }
+
+    .bubble {
+      position: relative;
+      display: inline-block;
+      padding: 7px 11px 6px;
+      max-width: 100%;
+      background: var(--bg-bubble-peer);
+      color: var(--text-primary);
+      border-radius: var(--radius-bubble);
+      font-size: 14.5px;
+      line-height: 1.4;
+      letter-spacing: -0.005em;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      box-shadow: var(--shadow-sm);
+    }
+    .bubble + .bubble { margin-top: 2px; }
+
+    .row--mine .bubble {
+      background: var(--bg-bubble-own);
+      color: var(--text-on-own);
+    }
+
+    /* tail-style first/last grouping */
+    .row--mine .bubble:first-of-type:not(:only-of-type) {
+      border-bottom-right-radius: var(--radius-bubble-tight);
+    }
+    .row--mine .bubble:not(:first-of-type):not(:last-of-type) {
+      border-top-right-radius: var(--radius-bubble-tight);
+      border-bottom-right-radius: var(--radius-bubble-tight);
+    }
+    .row--mine .bubble:last-of-type:not(:only-of-type) {
+      border-top-right-radius: var(--radius-bubble-tight);
+    }
+
+    .row:not(.row--mine) .bubble:first-of-type:not(:only-of-type) {
+      border-bottom-left-radius: var(--radius-bubble-tight);
+    }
+    .row:not(.row--mine) .bubble:not(:first-of-type):not(:last-of-type) {
+      border-top-left-radius: var(--radius-bubble-tight);
+      border-bottom-left-radius: var(--radius-bubble-tight);
+    }
+    .row:not(.row--mine) .bubble:last-of-type:not(:only-of-type) {
+      border-top-left-radius: var(--radius-bubble-tight);
+    }
+
+    .bubble__meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-on-own-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .row:not(.row--mine) .bubble__meta { color: var(--text-tertiary); }
+
+    /* read receipt (Telegram = blue double-check) */
+    .read {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .read__check { color: var(--text-on-own-soft); }
+    .read.is-read .read__check { color: var(--accent); }
+
+    /* reply quote inside bubble (Telegram style — tinted background, no left bar) */
+    .reply-quote {
+      display: block;
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      background: var(--bg-quote-on-own);
+      border-radius: 6px;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .row:not(.row--mine) .reply-quote {
+      background: var(--bg-quote-on-peer);
+    }
+    .reply-quote__name {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 1px;
+    }
+    .reply-quote__text {
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
+
+    /* reactions row */
+    .reactions {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .reaction {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px 2px 6px;
+      background: var(--bg-bubble-peer);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+    .reaction.is-mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .reaction__count { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .row--mine .reactions { justify-content: flex-end; }
+
+    /* image bubble */
+    .bubble--image {
+      padding: 0;
+      overflow: hidden;
+    }
+    .bubble--image img {
+      display: block;
+      width: 280px;
+      height: auto;
+      max-width: 100%;
+    }
+
+    /* sticker bubble */
+    .bubble--sticker {
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+    .row--mine .bubble--sticker { background: transparent; }
+    .bubble--sticker svg { width: 96px; height: 96px; }
+
+    /* voice bubble */
+    .bubble--voice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+    .voice__btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .voice__wave {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 28px;
+    }
+    .voice__bar {
+      width: 2px;
+      background: var(--text-tertiary);
+      border-radius: 2px;
+    }
+    .row--mine .voice__bar { background: var(--accent); opacity: 0.5; }
+    .voice__time {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* file bubble */
+    .bubble--file {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+    }
+    .file__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .file__name { font-weight: 500; }
+    .file__size { font-size: 11.5px; color: var(--text-tertiary); }
+
+    /* typing indicator */
+    .typing {
+      display: inline-flex;
+      gap: 3px;
+      padding: 11px 14px;
+      background: var(--bg-bubble-peer);
+      border-radius: var(--radius-bubble);
+      box-shadow: var(--shadow-sm);
+    }
+    .typing__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    .typing__dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing__dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes typing {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    /* ─────────────── Composer ─────────────── */
+
+    .composer {
+      flex: 0 0 auto;
+      padding: var(--space-3) var(--space-5) var(--space-5);
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-chat);
+    }
+
+    .composer__reply {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 6px 10px;
+      margin-bottom: var(--space-2);
+      background: var(--bg-input);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .composer__reply-text { flex: 1; min-width: 0; }
+    .composer__reply-name { font-weight: 600; color: var(--accent); font-size: 12px; }
+    .composer__reply-snippet {
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .composer__row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-2);
+    }
+
+    .composer__tools {
+      display: flex;
+      gap: 2px;
+      padding-bottom: 4px;
+    }
+
+    .composer__input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-2);
+      padding: 6px 6px 6px 14px;
+      background: var(--bg-input);
+      border-radius: 22px;
+      min-height: 40px;
+    }
+
+    .composer__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      resize: none;
+      max-height: 140px;
+      padding: 6px 0;
+      line-height: 1.4;
+    }
+    .composer__input::placeholder { color: var(--text-tertiary); }
+
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms ease, opacity 120ms ease;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { transform: scale(1.04); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ─────────────── Theme switch ─────────────── */
+
+    .theme-toggle {
+      position: fixed;
+      bottom: var(--space-4);
+      right: var(--space-4);
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all 120ms ease;
+    }
+    .theme-toggle:hover { color: var(--text-primary); }
+
+    /* call action subtle accent */
+    .icon-btn--call:hover { color: var(--accent); }
+
+    /* unread number color */
+    .conv__preview--unread {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* small svg defaults */
+    svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+
+<!-- ─────────────── Sidebar ─────────────── -->
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar__header">
+      <span class="wordmark" title="Hush — end-to-end encrypted">
+        <img
+          class="wordmark__logo"
+          src="../frontend/public/icons/logo-removebg-preview.png"
+          alt="hush"
+        />
+        <span class="wordmark__tag">e2ee</span>
+      </span>
+      <button class="icon-btn" title="設定">
+        <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn" title="個人資料">
+        <div class="avatar avatar--me" style="width: 28px; height: 28px; font-size: 12px;">A</div>
+      </button>
+    </div>
+
+    <div class="sidebar__search">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="搜尋訊息或對象…" />
+      </div>
+    </div>
+
+    <div class="sidebar__list">
+      <div class="conv is-active">
+        <div class="avatar avatar--bob">B<span class="presence"></span></div>
+        <div class="conv__body">
+          <div class="conv__top">
+            <span class="conv__name">Bob Chen</span>
+            <span class="conv__time">14:32</span>
+          </div>
+          <div class="conv__preview conv__preview--unread">
+            <svg width="12" height="12" viewBox="0 0 24 24" style="opacity:0.6"><polyline points="20 6 9 17 4 12"/></svg>
+            等等要不要一起去吃午餐？
+          </div>
+        </div>
+        <div class="conv__meta"><span class="badge">2</span></div>
+      </div>
+
+      <div class="conv">
+        <div class="avatar avatar--group">FN</div>
+        <div class="conv__body">
+          <div class="conv__top">
+            <span class="conv__name">Friday Night ⚡</span>
+            <span class="conv__time">13:08</span>
+          </div>
+          <div class="conv__preview">
+            <strong style="color:var(--text-primary)">Charlie:</strong>&nbsp;誰要訂車？
+          </div>
+        </div>
+        <div class="conv__meta"></div>
+      </div>
+
+      <div class="conv">
+        <div class="avatar avatar--charlie">C</div>
+        <div class="conv__body">
+          <div class="conv__top">
+            <span class="conv__name">Charlie Wu</span>
+            <span class="conv__time">11:50</span>
+          </div>
+          <div class="conv__preview">
+            <span style="opacity:0.7">📷</span>&nbsp;&nbsp;傳送了一張照片
+          </div>
+        </div>
+        <div class="conv__meta"></div>
+      </div>
+
+      <div class="conv">
+        <div class="avatar avatar--diana">D</div>
+        <div class="conv__body">
+          <div class="conv__top">
+            <span class="conv__name">Diana Lin</span>
+            <span class="conv__time">昨天</span>
+          </div>
+          <div class="conv__preview">
+            ok 那就那樣安排
+          </div>
+        </div>
+        <div class="conv__meta"></div>
+      </div>
+
+      <div class="conv">
+        <div class="avatar avatar--group" style="background: oklch(55% 0.14 215)">DV</div>
+        <div class="conv__body">
+          <div class="conv__top">
+            <span class="conv__name">Dev Team</span>
+            <span class="conv__time">週二</span>
+          </div>
+          <div class="conv__preview">
+            <strong style="color:var(--text-primary)">你:</strong>&nbsp;PR 已 review 過
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="new-buttons">
+      <button class="pill-btn" title="新對話">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        新對話
+      </button>
+      <button class="pill-btn pill-btn--accent" title="新群組">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        新群組
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─────────────── Chat ─────────────── -->
+  <main class="chat">
+    <div class="chat__header">
+      <div class="avatar avatar--bob" style="width:38px;height:38px;font-size:14px;">B<span class="presence"></span></div>
+      <div class="chat__name">
+        <h2>Bob Chen</h2>
+        <p><span class="dot"></span>線上 · 端對端加密</p>
+      </div>
+      <div class="chat__actions">
+        <button class="icon-btn icon-btn--call" title="搜尋訊息">
+          <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--call" title="語音通話">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72a2 2 0 0 1 1.72 2z"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--call" title="視訊通話">
+          <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </button>
+        <button class="icon-btn" title="更多">
+          <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="messages">
+      <div class="day-divider">今天</div>
+
+      <div class="system-msg">Bob 加入了對話 · 10:00</div>
+
+      <!-- Bob's first group -->
+      <div class="row">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="bubble">
+            早安！你今天有空嗎？
+          </div>
+        </div>
+      </div>
+
+      <div class="row row--no-avatar tight">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="bubble">
+            想找你討論一下 weekend 的 plan
+            <div class="bubble__meta">10:24</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My reply with quote -->
+      <div class="row row--mine">
+        <div>
+          <div class="bubble">
+            <div class="reply-quote">
+              <div class="reply-quote__name">Bob Chen</div>
+              <div class="reply-quote__text">想找你討論一下 weekend 的 plan</div>
+            </div>
+            有阿，Friday 晚上有空。要去哪？
+            <div class="bubble__meta">
+              10:26
+              <span class="read is-read" title="已讀">
+                <svg class="read__check" width="12" height="12" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="read__check" width="12" height="12" viewBox="0 0 24 24" style="margin-left:-7px"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reactions on Bob's message -->
+      <div class="row">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="bubble">想去 BBQ 派對？Charlie 他們要去
+            <div class="bubble__meta">10:30</div>
+          </div>
+          <div class="reactions">
+            <span class="reaction is-mine">🔥<span class="reaction__count">2</span></span>
+            <span class="reaction">👍<span class="reaction__count">1</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image bubble -->
+      <div class="row">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="bubble bubble--image">
+            <svg width="280" height="180" viewBox="0 0 280 180" style="display:block">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fbbf77"/>
+                  <stop offset="0.6" stop-color="#f87b6f"/>
+                  <stop offset="1" stop-color="#7c3aed"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="180" fill="url(#sky)"/>
+              <circle cx="220" cy="60" r="22" fill="#fff" opacity="0.92"/>
+              <path d="M0 130 L60 100 L120 120 L180 90 L240 110 L280 95 L280 180 L0 180 Z" fill="#1f1235" opacity="0.85"/>
+            </svg>
+          </div>
+          <div class="bubble__meta" style="margin-top:6px;padding:0 12px">10:31 · 場地照</div>
+        </div>
+      </div>
+
+      <!-- voice message -->
+      <div class="row row--mine">
+        <div>
+          <div class="bubble bubble--voice">
+            <button class="voice__btn">
+              <svg width="14" height="14" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </button>
+            <div class="voice__wave">
+              <span class="voice__bar" style="height:6px"></span>
+              <span class="voice__bar" style="height:14px"></span>
+              <span class="voice__bar" style="height:8px"></span>
+              <span class="voice__bar" style="height:20px"></span>
+              <span class="voice__bar" style="height:12px"></span>
+              <span class="voice__bar" style="height:18px"></span>
+              <span class="voice__bar" style="height:9px"></span>
+              <span class="voice__bar" style="height:22px"></span>
+              <span class="voice__bar" style="height:14px"></span>
+              <span class="voice__bar" style="height:8px"></span>
+              <span class="voice__bar" style="height:16px"></span>
+              <span class="voice__bar" style="height:11px"></span>
+              <span class="voice__bar" style="height:20px"></span>
+              <span class="voice__bar" style="height:14px"></span>
+              <span class="voice__bar" style="height:8px"></span>
+              <span class="voice__bar" style="height:5px"></span>
+            </div>
+            <span class="voice__time">0:08</span>
+          </div>
+          <div class="bubble__meta" style="padding:0 12px">10:32
+            <span class="read is-read">
+              <svg class="read__check" width="12" height="12" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg class="read__check" width="12" height="12" viewBox="0 0 24 24" style="margin-left:-7px"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- sticker -->
+      <div class="row row--mine">
+        <div>
+          <div class="bubble bubble--sticker">
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#fde68a" stroke="#f59e0b" stroke-width="3"/><circle cx="35" cy="40" r="5" fill="#1f2937"/><circle cx="65" cy="40" r="5" fill="#1f2937"/><path d="M 30 60 Q 50 80 70 60" stroke="#1f2937" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <div class="bubble__meta" style="padding:0 12px">10:33
+            <span class="read is-read">
+              <svg class="read__check" width="12" height="12" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg class="read__check" width="12" height="12" viewBox="0 0 24 24" style="margin-left:-7px"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- file -->
+      <div class="row">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="bubble bubble--file">
+            <div class="file__icon">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="file__name">Friday-itinerary.pdf</div>
+              <div class="file__size">1.2 MB · 點擊下載並解密</div>
+            </div>
+          </div>
+          <div class="bubble__meta" style="margin-top:6px;padding:0 12px">10:34</div>
+        </div>
+      </div>
+
+      <!-- typing indicator -->
+      <div class="row" style="margin-top:12px">
+        <div class="row__avatar"><div class="avatar avatar--bob avatar--small">B</div></div>
+        <div>
+          <div class="typing">
+            <span class="typing__dot"></span>
+            <span class="typing__dot"></span>
+            <span class="typing__dot"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="composer">
+      <!-- reply preview -->
+      <div class="composer__reply">
+        <svg width="14" height="14" viewBox="0 0 24 24" style="color:var(--accent)"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+        <div class="composer__reply-text">
+          <div class="composer__reply-name">Bob Chen</div>
+          <div class="composer__reply-snippet">想找你討論一下 weekend 的 plan</div>
+        </div>
+        <button class="icon-btn" style="width:28px;height:28px;color:var(--text-tertiary)">
+          <svg width="14" height="14" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="composer__row">
+        <div class="composer__tools">
+          <button class="icon-btn" title="貼圖">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          </button>
+          <button class="icon-btn" title="附件">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button class="icon-btn" title="拍照">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button class="icon-btn" title="錄音">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+        <div class="composer__input-wrap">
+          <textarea class="composer__input" placeholder="輸入訊息…" rows="1"></textarea>
+          <button class="send-btn" title="送出">
+            <svg width="14" height="14" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<button class="theme-toggle" id="themeToggle">
+  <svg width="14" height="14" viewBox="0 0 24 24" id="themeIcon"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  <span id="themeLabel">深色</span>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById("themeToggle");
+  const label = document.getElementById("themeLabel");
+  const icon = document.getElementById("themeIcon");
+  const KEY = "chat-design-x-theme";
+  const saved = localStorage.getItem(KEY);
+  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+  else root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  function refresh() {
+    const isDark = root.dataset.theme === "dark";
+    label.textContent = isDark ? "淺色" : "深色";
+    icon.innerHTML = isDark
+      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+      : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  }
+  refresh();
+  btn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(KEY, root.dataset.theme);
+    refresh();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn install *)",
+      "Bash(uv run *)",
+      "Bash(yarn workspace *)",
+      "Bash(ls \"C:\\\\Users\\\\pijh1\\\\.claude\\\\projects\\\\d--chat\\\\memory\\\\\" 2>&1)",
+      "Read(//c/Users/pijh1/.claude/projects/d--chat/**)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm build *)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(docker compose *)",
+      "Bash(uv sync *)",
+      "PowerShell($env:LANG = 'en_US.UTF-8'; Get-Command mkcert -ErrorAction SilentlyContinue; Get-Command scoop -ErrorAction SilentlyContinue; Get-Command choco -ErrorAction SilentlyContinue; Get-Command winget -ErrorAction SilentlyContinue)",
+      "PowerShell($mkcertPath = \"$env:LOCALAPPDATA\\\\Microsoft\\\\WinGet\\\\Packages\\\\FiloSottile.mkcert_Microsoft.Winget.Source_8wekyb3d8bbwe\\\\mkcert.exe\"; if \\(Test-Path $mkcertPath\\) { & $mkcertPath -version } else { Write-Host \"Searching...\"; Get-ChildItem -Path \"$env:LOCALAPPDATA\\\\Microsoft\\\\WinGet\\\\Packages\" -Recurse -Filter mkcert.exe -ErrorAction SilentlyContinue | Select-Object -First 3 FullName })",
+      "PowerShell(Set-Location d:\\\\chat; $mkcert = \"$env:LOCALAPPDATA\\\\Microsoft\\\\WinGet\\\\Packages\\\\FiloSottile.mkcert_Microsoft.Winget.Source_8wekyb3d8bbwe\\\\mkcert.exe\"; & $mkcert -key-file frontend\\\\certs\\\\key.pem -cert-file frontend\\\\certs\\\\cert.pem localhost 127.0.0.1 ::1 192.168.18.10 2>&1)"
+    ]
+  }
+}
